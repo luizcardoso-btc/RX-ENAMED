@@ -431,6 +431,14 @@ const TX = {
 };
 
 const SIMBOLO = '<svg class="marca-simbolo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#102B38" stroke="#24495A"/><g fill="none" stroke-width="8" transform="translate(6 6) scale(.81)"><path d="M10 58V14H27A10 10 0 0 1 27 34H10" stroke="#fff"/><path d="M23 34L48 58" stroke="#fff"/><path d="M28 58L60 8" stroke="#19A987"/></g></svg>';
+// Ícones para a tela inicial do celular (site/icones → raiz do site) e o manifesto do app instalável.
+const ICONES_APP = `<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rx Med">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">`;
 const ICONE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23102B38'/%3E%3Cg fill='none' stroke-width='8' transform='translate(6 6) scale(.81)'%3E%3Cpath d='M10 58V14H27A10 10 0 0 1 27 34H10' stroke='white'/%3E%3Cpath d='M23 34L48 58' stroke='white'/%3E%3Cpath d='M28 58L60 8' stroke='%2319A987'/%3E%3C/g%3E%3C/svg%3E";
 
 // ------------------------------------------------------------------ moldura
@@ -469,6 +477,7 @@ function pagina({ lingua, caminho, titulo, descricao, atual, classe = '', corpo,
 <meta name="robots" content="index, follow, max-snippet:-1">
 <meta name="theme-color" content="#102B38">
 <link rel="icon" href="${ICONE}">
+${ICONES_APP}
 ${alternativos}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -725,6 +734,17 @@ for (const lingua of ['pt', 'es']) {
 }
 cpSync(`${raiz}site/site.css`, `${saida}/site.css`);
 cpSync(`${raiz}site/img`, `${saida}/img`, { recursive: true });
+cpSync(`${raiz}site/icones`, saida, { recursive: true });
+writeFileSync(`${saida}/manifest.webmanifest`, JSON.stringify({
+  id: '/plataforma/', name: 'Rx Med', short_name: 'Rx Med', description: 'ENAMED e Revalida: questões oficiais comentadas, simulados e estações.',
+  lang: 'pt-BR', start_url: '/plataforma/', scope: '/', display: 'standalone', orientation: 'portrait',
+  background_color: '#0A1D26', theme_color: '#102B38',
+  icons: [
+    { src: '/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2));
 cpSync(`${raiz}app/dist`, `${saida}/plataforma`, { recursive: true });
 // Com servidor próprio, as estações completas (roteiro do paciente e PEP) nunca ficam em arquivo público.
 if (CHECKOUT_PROPRIO) rmSync(`${saida}/plataforma/data/estacoes-local.json`, { force: true });
@@ -736,6 +756,8 @@ writeFileSync(`${saida}/plataforma/index.html`, `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${CHECKOUT_PROPRIO ? '<meta name="rx-servidor" content="1">\n' : ''}<link rel="icon" href="${ICONE}">
+${ICONES_APP}
+<meta name="theme-color" content="#102B38">
 </head>
 <body>
 ${app}
